@@ -1,6 +1,7 @@
 ServerEvents.recipes(event => {
   // The field forging saddle handles the first plates; GregTech machines handle the remaining forms.
   event.remove({ id: /^gtceu:shaped\/(?:plate_|foil_|[a-z0-9_]+_wire_single$)/ })
+  event.remove({ id: 'gtceu:bender/bend_lanthanum_plate_to_dense_plate' })
   event.remove({ id: /^gtceu:shapeless\/fine_wire_[a-z0-9_]+$/ })
 
   // The LV autoclave needs these before the stock MV bender recipe becomes available.

@@ -1,10 +1,16 @@
 ServerEvents.recipes(event=>{
   gtibdAstraOriginalIds.forEach(id=>event.remove({id:'ad_astra:'+id}))
-  var g=id=>'gtceu:'+id,k=id=>'kubejs:'+id,a=id=>'ad_astra:'+id
+  var g=id=>'gtceu:'+id,k=id=>global.gsItemId(id),a=id=>'ad_astra:'+id
+  var policy=Java.loadClass('gtibd.addon.AstraIndustrial')
   gtibdAstraRoutes.forEach(([key,kind,ingredients,out,count,settings])=>{
+    if(out.startsWith('ad_astra:') && policy.replacement(out.slice(9))!=null)return
     var machine={equipment:'assembler',fixture:'assembler',cut:'cutter',saw:'cutter',packing:'packer',ore:'macerator',fire:'alloy_smelter'}[kind]
     var recipe=event.recipes.gtceu[machine]('zero_shift:astral_workshop/'+key)
-    ingredients.forEach(([id,n])=>recipe.itemInputs(n===1?id:n+'x '+id))
+    ingredients.forEach(([id,n])=>{
+      var swap=id.startsWith('ad_astra:')?policy.replacement(id.slice(9)):null
+      var input=swap==null?id:String(swap)
+      recipe.itemInputs(n===1?input:n+'x '+input)
+    })
     if(settings && settings.circuit) recipe.circuit(settings.circuit)
     var high=/jet_suit|calorite|glacio/.test(key),martian=/ostrum|mars|permafrost/.test(key)
     var power=martian?1536:384,ticks=martian?420:260
@@ -24,7 +30,7 @@ ServerEvents.recipes(event=>{
   })
   if(Platform.isLoaded('patchouli')){
     event.recipes.gtceu.assembler('zero_shift:astral_workshop/astrodux')
-      .itemInputs('minecraft:book','minecraft:blue_dye','gtceu:steel_plate','kubejs:hv_arc_shield')
+      .itemInputs('minecraft:book','minecraft:blue_dye','gtceu:steel_plate','gtceu:gregsingularity_hv_arc_shield')
       .inputFluids(Fluid.of(g('glue'),144)).itemOutputs(Item.of('patchouli:guide_book','{\u0022patchouli:book\u0022:\u0022ad_astra:astrodux\u0022}')).duration(360).EUt(384)
   }
   var stations=[['moon','hv','lunar_vacuum_seal'],['mars','ev','martian_pressure_liner'],
@@ -33,7 +39,7 @@ ServerEvents.recipes(event=>{
   stations.forEach(([planet,tier,cargo])=>{
     var mod=planet==='europa'||planet==='titan'?'zero_shift:':'ad_astra:'
     event.custom({type:'ad_astra:space_station_recipe',dimension:mod+planet+'_orbit',structure:a('space_station'),
-      ingredients:[[g(tier+'_machine_casing'),4],[a('large_gas_tank'),8],[k(cargo),4],[k('vacuum_gasket'),12]]
+      ingredients:[[g(tier+'_machine_casing'),4],[g('stainless_steel_drum'),8],[k(cargo),4],[k('vacuum_gasket'),12]]
         .map(([id,count])=>({ingredient:{item:id},count:count}))}).id('zero_shift:space/'+planet+'_station')
   })
 })

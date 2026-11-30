@@ -48,7 +48,7 @@ ServerEvents.recipes(event => {
   }
 
   shaped('flint_and_steel', mc('flint_and_steel'), [' SF', 'PHS', ' B '], {
-    F: mc('flint'), S: steel, P: ks('hand_forged_plate'), H: ks('iron_hinge'), B: ks('tool_binding')
+    F: mc('flint'), S: gt('iron_plate'), P: ks('hand_forged_plate'), H: ks('iron_hinge'), B: ks('tool_binding')
   })
   global.fieldworkProcess(event, prefix + 'nether_brick_blank', 'mixer', { processingTime: 520,
     ingredients: [mc('netherrack'), mc('netherrack'), mc('netherrack'), mc('netherrack'),

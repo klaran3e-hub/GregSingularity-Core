@@ -39,7 +39,7 @@ ServerEvents.recipes(event => {
     .outputFluids(Fluid.of(warm,1000)).dimension('ad_astra:glacio').duration(1000).EUt(24576)
 
   event.custom({type:'ad_astra:space_station_recipe',dimension:'zero_shift:ceres_orbit',structure:'ad_astra:space_station',
-    ingredients:[['gtceu:hssg_plate',32],['ad_astra:gregsingularity_venus_thermal_screen',4],['ad_astra:large_gas_tank',4],
+    ingredients:[['gtceu:hssg_plate',32],['ad_astra:gregsingularity_venus_thermal_screen',4],['gtceu:stainless_steel_drum',4],
       ['gtceu:gregsingularity_vacuum_gasket',8]].map(row=>({ingredient:{item:row[0]},count:row[1]}))
   }).id('zero_shift:space/ceres_station')
 })

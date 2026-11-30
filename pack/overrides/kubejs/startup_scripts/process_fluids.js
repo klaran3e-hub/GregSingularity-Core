@@ -23,12 +23,13 @@ StartupEvents.registry('fluid', event => {
     ['uv_duranium_feed', 2700], ['uv_neutronium_feed', 3400],
     ['final_quench_mix', 2100], ['final_return_coolant', 2600]
   ]
+  const flightFuels = ['lunar_transfer_fuel','calorite_flight_gel','survey_propellant','europa_transfer_medium','titan_flight_matrix']
   fluids.forEach(([id, viscosity]) => {
-    event.create(id)
+    const fuel = event.create(id)
       .stillTexture('kubejs:block/' + id + '_still')
       .flowingTexture('kubejs:block/' + id + '_flow')
       .noBlock()
-      .noBucket()
       .viscosity(viscosity)
+    if (!flightFuels.includes(id)) fuel.noBucket()
   })
 })

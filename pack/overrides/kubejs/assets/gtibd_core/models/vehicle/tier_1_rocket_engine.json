@@ -6,8 +6,15 @@
   "flip_v": true,
   "emissive_ambient": false,
   "visibility": {
+    "access_hatch": false,
     "airframe": false,
-    "access_hatch": false
+    "airframe_details": false,
+    "center_gear": false,
+    "center_shoe": false,
+    "port_gear": false,
+    "port_shoe": false,
+    "starboard_gear": false,
+    "starboard_shoe": false
   },
   "textures": {
     "particle": "gtibd_core:entity/tier_1_rocket"

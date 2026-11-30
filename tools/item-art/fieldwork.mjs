@@ -44,8 +44,6 @@ const designs = {
   turned_spindle:['wood',()=>{rod();material='bronze';for(const [x,y] of xy('4,10 8,6 11,3')){line([x-1,y],[x+2,y+2],0);line([x,y-1],[x+3,y+1],3)}}],
   hand_pump_barrel:['bronze',()=>{tube();material='metal';stroke('6,7 9,9',0);stroke('7,6 10,8',4);stroke('9,3 12,5',1)}],
   coarse_flour:['flour',powder],camp_dough:['flour',()=>{poly('1,10 3,7 6,5 11,5 14,7 14,10 11,13 5,14 2,12');stroke('3,9 6,6 10,6',4);stroke('5,11 7,8 8,8',2);stroke('10,10 12,8',3)}],
-  roasted_alloy_feed:['bronze',()=>{powder();material='stone';for(const [x,y] of xy('2,12 6,9 12,11 7,13 10,7'))dot(x,y,2)}],
-  bronze_mould_frame:['fired',()=>{tray();material='bronze';stroke('2,8 5,10',4);stroke('9,4 14,6',3);stroke('5,12 6,13 13,9',1)}],
   five_tube_register:['bronze',()=>register(false)],boiler_tube_bank:['metal',()=>register(true)]
 }
 for(const [id,[base,draw]] of Object.entries(designs)){pixels=Array(256).fill(null);material=base;draw();const data=Buffer.alloc(1024);pixels.forEach((c,i)=>{if(c){data.writeUIntBE(parseInt(c,16),i*4,3);data[i*4+3]=255}});writeFileSync(out+'/'+id+'.png',png(16,16,data))}

@@ -104,6 +104,8 @@ ServerEvents.recipes(event => {
     machine('circuit_assembler', id + '_processor', [a('printed_' + id + '_processor'), a('printed_silicon'),
       '2x ' + solder, circuit, auxiliary, 'minecraft:redstone'], a(id + '_processor'), ticks, 120)
   }
+  event.remove({ id: 'gtceu:macerator/ae2_certus_quartz_dust' })
+  event.remove({ id: 'gtceu:macerator/ae2_fluix_dust' })
   machine('macerator', 'certus_dust', [certus], a('certus_quartz_dust'), 260, 96)
   machine('macerator', 'fluix_dust', [fluix], a('fluix_dust'), 320, 96)
   machine('macerator', 'sky_dust', [a('sky_stone_block')], a('sky_dust'), 320, 96)

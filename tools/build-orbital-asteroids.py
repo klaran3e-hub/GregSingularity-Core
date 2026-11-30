@@ -108,7 +108,7 @@ def build():
                 'processors':'minecraft:empty','projection':'rigid'}))
     write_json('worldgen/template_pool/ore_asteroids',{'name':'zero_shift:ore_asteroids','fallback':'minecraft:empty','elements':pool})
     write_json('worldgen/structure/'+AIRSPACE,{
-        'type':'minecraft:jigsaw','biomes':'ad_astra:orbit','step':'underground_structures','spawn_overrides':{},
+        'type':'minecraft:jigsaw','biomes':'#zero_shift:minable_asteroid_fields','step':'underground_structures','spawn_overrides':{},
         'start_pool':'zero_shift:ore_asteroids','size':1,'use_expansion_hack':False,'max_distance_from_center':48,
         'start_height':{'type':'minecraft:uniform','min_inclusive':{'absolute':64},'max_inclusive':{'absolute':108}}})
     write_json('worldgen/structure_set/ore_asteroids',{

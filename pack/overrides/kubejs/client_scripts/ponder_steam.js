@@ -18,6 +18,12 @@
     scene.showControls(55, [0.5, 3, 2.5], 'down').withItem('minecraft:water_bucket')
     scene.idle(90)
 
+    scene.world.setBlock([0, 3, 2], 'gtceu:wood_drum', false)
+    scene.world.showSection([0, 3, 2], Facing.DOWN)
+    scene.text(90, 'Храни воду в деревянной жидкостной бочке. Выход снизу включается деревянной киянкой.', [0.5, 3.5, 2.5]).attachKeyFrame()
+    scene.showControls(60, [0.5, 4, 2.5], 'down').rightClick().withItem('gtceu:wood_mallet')
+    scene.idle(100)
+
     scene.world.setBlock([1, 2, 2], pipe, false)
     scene.world.setBlock([2, 2, 2], drum, false)
     // Bits 4 and 5 connect the pipe west to the boiler and east to the drum.

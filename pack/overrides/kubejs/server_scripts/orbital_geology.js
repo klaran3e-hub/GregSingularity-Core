@@ -13,7 +13,7 @@ ServerEvents.highPriorityData(event => {
   // The terrestrial oil supply comes from the GregTech drilling fields.
   event.addJson('ad_astra:tags/worldgen/biome/has_structure/oil_well',{replace:true,values:[]})
   event.addJson('zero_shift:tags/fluids/flight_blend',{replace:true,values:['kubejs:stabilized_flight_blend']})
-  event.addJson('zero_shift:tags/fluids/flight_oxygen',{replace:true,values:['gtceu:oxygen']})
+  event.addJson('zero_shift:tags/fluids/flight_oxygen',{replace:true,values:['gtceu:oxygen','ad_astra:oxygen']})
   const metals={steel_blocks:'steel_block',steel_ingots:'steel_ingot',steel_plates:'steel_plate',steel_nuggets:'steel_nugget',
     steel_rods:'steel_rod',iron_rods:'iron_rod',iron_plates:'iron_plate'}
   for(const [tag,id] of Object.entries(metals)) event.addJson('ad_astra:tags/items/'+tag,{replace:true,values:['gtceu:'+id]})

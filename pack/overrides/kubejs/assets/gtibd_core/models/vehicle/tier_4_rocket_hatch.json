@@ -7,7 +7,15 @@
   "emissive_ambient": false,
   "visibility": {
     "airframe": false,
-    "engine_core": false
+    "engine_core": false,
+    "gear_0": false,
+    "gear_1": false,
+    "gear_2": false,
+    "gear_3": false,
+    "shoe_0": false,
+    "shoe_1": false,
+    "shoe_2": false,
+    "shoe_3": false
   },
   "textures": {
     "particle": "gtibd_core:entity/tier_4_rocket"

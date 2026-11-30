@@ -14,6 +14,17 @@ ServerEvents.recipes(event => {
   const screen = k('venus_thermal_screen')
   const crystal = k('glacio_reference_crystal')
   const prefix = 'zero_shift:space/'
+  const flightFuels = ["ad_astra:fuel","kubejs:lunar_transfer_fuel","ad_astra:cryo_fuel","kubejs:calorite_flight_gel","kubejs:survey_propellant","kubejs:europa_transfer_medium","kubejs:titan_flight_matrix"]
+  flightFuels.forEach(fluid => {
+    const bucket = fluid + '_bucket'
+    const name = fluid.split(':')[1]
+    event.remove({type:gt('canner'),output:bucket})
+    event.remove({type:gt('canner'),input:bucket})
+    event.recipes.gtceu.canner(prefix+'pack_fuel_'+name)
+      .itemInputs('minecraft:bucket').inputFluids(Fluid.of(fluid,1000)).itemOutputs(bucket).duration(80).EUt(24)
+    event.recipes.gtceu.canner(prefix+'unpack_fuel_'+name)
+      .itemInputs(bucket).outputFluids(Fluid.of(fluid,1000)).itemOutputs('minecraft:bucket').duration(80).EUt(24)
+  })
   function process(type, id, items, fluid, amount, result, ticks, eu) {
     const recipe = event.recipes.gtceu[type](prefix + id)
     items.forEach(item => recipe.itemInputs(item))
@@ -26,58 +37,55 @@ ServerEvents.recipes(event => {
     return process('assembler', name, items, fluid, amount, Item.of(output,count || 1), ticks, eu || 480)
   }
 
-  event.remove({id:ad('alloying/steel_ingot_from_alloying_iron_ingot_and_coals')})
-  ;['steel_ingot','steel_nugget','steel_block','steel_rod','iron_rod','iron_plate','steel_plate'].forEach(name=>event.remove({output:ad(name)}))
-  event.replaceInput({mod:'ad_astra'},ad('steel_rod'),gt('steel_rod'))
-  event.replaceInput({mod:'ad_astra'},ad('iron_rod'),gt('iron_rod'))
-  const auxiliary=[
-    ['coal_generator',gt('hv_machine_casing'),gt('hv_electric_motor')],
-    ['compressor',gt('hv_compressor'),gt('hv_electric_piston')],
-    ['etrionic_blast_furnace',gt('hv_machine_casing'),gt('kanthal_coil_block')],
-    ['water_pump',gt('hv_electric_pump'),gt('hv_machine_casing')],
-    ['energizer',gt('hv_machine_hull'),gt('hv_electric_motor')],
-    ['solar_panel',gt('hv_machine_hull'),gt('advanced_integrated_circuit')]
-  ]
-  auxiliary.forEach(([name,body,drive])=>part(name,[body,drive,'2x '+steel,winding,k('hv_arc_shield')],oil,400,840))
   const frameRecipe = ad('engine_frame')
   event.remove({output:frameRecipe})
   process('forming_press','nether_engine_frame',['4x ' + steel,'2x ' + winding,k('hot_kanthal_billet'),k('hv_arc_shield')],null,0,frameRecipe,640,384)
     .dimension('minecraft:the_nether')
   part('rocket_fin',['2x '+steel,k('fired_refractory_liner'),winding,frame],lube,200,360,384,2)
   part('rocket_nose_cone',['4x '+steel,'2x '+k('ceramic_hv_substrate'),k('hv_switch_contact'),k('fired_refractory_liner')],solder,288,660)
-  part('gas_tank',['2x '+steel,gt('steel_small_fluid_pipe'),'2x '+seal,k('drum_liner')],lube,250,420,384)
-  part('large_gas_tank',['2x '+ad('gas_tank'),gt('stainless_steel_drum'),'2x '+seal,k('hv_arc_shield')],lube,500,580)
-  part('oxygen_gear',[ad('gas_tank'),gt('hv_electric_pump'),gt('steel_small_fluid_pipe'),seal,k('mv_impregnated_insulation')],oil,250,580)
-  part('oxygen_loader',[gt('hv_machine_casing'),ad('oxygen_gear'),ad('gas_tank'),gt('hv_electric_pump'),gt('advanced_integrated_circuit'),gt('gold_single_cable')],oil,500,920)
-  part('steel_tank',[ad('gas_tank'),'4x '+steel,'2x '+winding,ad('engine_frame'),'2x '+seal],lube,450,620)
+  part('oxygen_gear',[gt('steel_fluid_cell'),gt('hv_electric_pump'),gt('steel_small_fluid_pipe'),seal,k('mv_impregnated_insulation')],oil,250,580)
+  part('steel_tank',[gt('steel_fluid_cell'),'4x '+steel,'2x '+winding,ad('engine_frame'),'2x '+seal],lube,450,620)
   part('steel_engine',[ad('engine_frame'),gt('hv_electric_motor'),gt('hv_electric_pump'),'4x '+winding,'2x '+steel,k('hv_switch_contact')],oil,650,1180)
-  part('launch_pad',['2x '+gt('hv_machine_casing'),'4x '+frame,'4x '+steel,'2x '+k('hv_arc_shield'),gt('gold_single_cable')],solder,576,930)
+  event.remove({output:ad('launch_pad')})
+  part('gregsingularity_launch_pad_tier_1', ['2x '+gt('hv_machine_casing'), '8x '+frame,
+    '12x '+steel, '2x '+gt('hv_electric_piston'), '2x '+k('hv_arc_shield'), gt('hv_sensor')],
+    solder, 864, 1480)
   part('nasa_workbench',[gt('hv_machine_hull'),gt('hv_robot_arm'),'2x '+gt('advanced_integrated_circuit'),ad('engine_frame'),'4x '+steel,k('mv_impregnated_insulation')],oil,750,1320)
   event.custom({type:ad('space_station_recipe'),dimension:ad('earth_orbit'),structure:ad('space_station'),
-    ingredients:[[steel,32],[frame,12],[ad('gas_tank'),8],[k('hv_arc_shield'),4]].map(row=>({ingredient:{item:row[0]},count:row[1]}))
+    ingredients:[[steel,32],[frame,12],[gt('steel_fluid_cell'),8],[k('hv_arc_shield'),4]].map(row=>({ingredient:{item:row[0]},count:row[1]}))
   }).id(prefix+'earth_orbit_station')
-  const suits = [['space_helmet',ad('gas_tank'),'minecraft:glass_pane'],['space_suit',ad('oxygen_gear'),ad('gas_tank')],
-    ['space_pants',ad('gas_tank'),gt('steel_ring')],['space_boots',k('fired_refractory_liner'),gt('steel_spring')]]
-  suits.forEach(([name,tool,lining]) => part(name,[tool,lining,'2x '+steel,'2x '+k('mv_impregnated_insulation'),'2x '+seal],oil,250,520,384))
-  part('oxygen_distributor',[gt('hv_machine_hull'),ad('oxygen_loader'),ad('large_gas_tank'),'2x '+ad('desh_plate'),gasket,gt('hv_electric_pump')],oil,600,900)
-  part('fuel_refinery',[gt('hv_distillery'),gt('hv_electric_pump'),k('heat_exchange_core'),'2x '+k('refinery_tray'),seal],lube,600,1050)
+  const eva = slot => 'gregsingularity_eva_' + (slot === 'chestplate' ? 'chest' : slot)
+  const suits = [
+    ['helmet',gt('steel_fluid_cell'),'minecraft:glass_pane'],['chestplate',ad('oxygen_gear'),gt('steel_fluid_cell')],
+    ['leggings',gt('steel_fluid_cell'),gt('steel_ring')],['boots',k('fired_refractory_liner'),gt('steel_spring')]
+  ]
+  suits.forEach(([slot,tool,lining]) => part(eva(slot),
+    [tool,lining,'2x '+steel,'2x '+k('mv_impregnated_insulation'),'2x '+seal],oil,250,520,384))
+  const expedition = [
+    ['helmet',ad(eva('helmet')),gt('hv_sensor')],
+    ['chestplate',ad('gregsingularity_eva_chest'),gt('stainless_steel_drum')],
+    ['leggings',ad(eva('leggings')),gt('steel_ring')],
+    ['boots',ad(eva('boots')),gt('steel_spring')]
+  ]
+  expedition.forEach(([slot,base,hardware]) => {
+    part('gregsingularity_heat_'+slot,[base,hardware,'2x '+winding,
+      '2x '+k('fired_refractory_liner'),k('hv_arc_shield')],solder,144,640,480)
+    part('gregsingularity_cryo_'+slot,[base,hardware,'3x '+k('mv_impregnated_insulation'),
+      '2x '+seal,'2x '+steel],oil,300,720,480)
+  })
+  part('oxygen_distributor',[gt('hv_machine_hull'),gt('hv_canner'),gt('stainless_steel_drum'),'2x '+ad('desh_plate'),gasket,gt('hv_electric_pump')],oil,600,900)
 
-  event.remove({type:ad('refining')})
-  event.remove({id:ad('oxygen_loading/oxygen_from_oxygen_loading_water')})
+  part('gregsingularity_navigation_beacon',[gt('hv_sensor'),ad('radio'),'2x '+ad('desh_plate'),gt('advanced_integrated_circuit'),gasket],lube,180,440,384)
+
   event.recipes.gtceu.chemical_reactor(prefix+'flight_fuel')
     .itemInputs(k('cracking_catalyst')).inputFluids(Fluid.of(gt('diesel'),1000),Fluid.of(gt('refinery_gas'),250))
     .itemOutputs(k('activated_carrier')).outputFluids(Fluid.of(k('stabilized_flight_blend'),1000)).duration(540).EUt(384)
+  event.recipes.gtceu.extractor(prefix+'melt_ice_shards')
+    .itemInputs('4x '+ad('ice_shard')).outputFluids(Fluid.of('minecraft:water',1000)).duration(300).EUt(96)
   event.custom({type:ad('oxygen_loading'),input:{ingredient:{tag:'zero_shift:flight_oxygen'},millibuckets:10},
     result:{fluid:ad('oxygen'),millibuckets:10},cookingtime:1,energy:30}).id(prefix+'load_flight_oxygen')
-  event.recipes.gtceu.canner(prefix+'breathable_oxygen')
-    .notConsumable(k('strainer_mesh')).inputFluids(Fluid.of(gt('oxygen'),1000))
-    .outputFluids(Fluid.of(ad('oxygen'),1000)).duration(240).EUt(384)
-  event.custom({type:ad('refining'),input:{ingredient:{tag:'zero_shift:flight_blend'},millibuckets:5},
-    result:{fluid:ad('fuel'),millibuckets:5},cookingtime:1,energy:30}).id(prefix+'refine_flight_blend')
-  event.recipes.gtceu.distillery(prefix+'distill_flight_blend').notConsumable(ad('fuel_refinery'))
+  event.recipes.gtceu.distillery(prefix+'distill_flight_blend').notConsumable(k('heat_exchange_core'))
     .inputFluids(Fluid.of(k('stabilized_flight_blend'),1000)).outputFluids(Fluid.of(ad('fuel'),1000)).duration(400).EUt(384)
-  part('cryo_freezer',[gt('ev_machine_casing'),ad('fuel_refinery'),gasket,'2x '+gt('titanium_plate'),gt('ev_electric_pump')],oil,650,1000,1920)
-  ;['ice','packed_ice','blue_ice'].forEach(ice=>event.remove({id:ad('cryo_freezing/cryo_fuel_from_cryo_freezing_'+ice)}))
   event.recipes.gtceu.chemical_reactor(prefix+'cryo_fuel')
     .itemInputs(ad('ice_shard')).inputFluids(Fluid.of(ad('fuel'),1000),Fluid.of(k('chilled_vacuum_coolant'),200))
     .outputFluids(Fluid.of(ad('cryo_fuel'),1000),Fluid.of(k('warm_vacuum_coolant'),200)).duration(600).EUt(1920)
@@ -94,9 +102,14 @@ ServerEvents.recipes(event => {
     process('bender','roll_'+metal,[ad(metal+'_ingot')],null,0,ad(metal+'_plate'),310,eu)
   })
   process('assembler','lunar_vacuum_seal',[k('mill_moon_assay'),gt('raw_bauxite'),'2x '+steel,winding,k('pressure_gasket')],oil,250,'2x '+gasket,640,384).dimension(ad('moon'))
-  for (const [piece, lining] of [['helmet',gt('cleanroom_glass')],['suit',ad('oxygen_gear')],['pants',gt('titanium_ring')],['boots',k('sintered_vacuum_tile')]]) {
-    part('netherite_space_'+piece, [ad('space_'+piece),'2x '+ad('ostrum_plate'),gt('titanium_plate'),
+  for (const [slot, lining] of [['helmet',gt('cleanroom_glass')],['chestplate',ad('oxygen_gear')],
+        ['leggings',gt('titanium_ring')],['boots',k('sintered_vacuum_tile')]]) {
+    var refractorySuitPart = 'gregsingularity_refractory_'+slot
+    part(refractorySuitPart, [ad(eva(slot)),'2x '+ad('ostrum_plate'),gt('titanium_plate'),
       'minecraft:netherite_ingot',lining,k('vacuum_gasket')],k('ev_clean_rinse'),250,800,1920)
+    part('gregsingularity_pressure_'+slot,[ad(refractorySuitPart),
+      '6x '+gt('rhodium_plated_palladium_plate'),'4x '+martian,
+      gt(slot==='chestplate'?'luv_electric_pump':'luv_sensor'),screen],solder,864,1360,30720)
   }
   process('chemical_bath','mercury_thermal_insert',[k('mill_mercury_assay')],
     k('chilled_vacuum_coolant'),500,k('ev_mercury_thermal_insert'),900,1920)
@@ -117,6 +130,10 @@ ServerEvents.recipes(event => {
   ]
   rockets.forEach(([metal,tier,eu,local,previous,skin],index) => {
     if (previous) {
+      part('gregsingularity_launch_pad_tier_' + (index + 1), ['2x '+gt(tier+'_machine_casing'),
+        '8x '+frame, '12x '+ad(metal+'_plate'), '2x '+gt(tier+'_electric_piston'),
+        '2x '+local, gt(tier+'_sensor'), '4x '+k('fired_refractory_liner')],
+        solder, 864 * (index + 1), 1480 + 360 * index, eu)
       part(metal+'_tank',[ad(previous+'_tank'),'4x '+ad(metal+'_plate'),local,gt(tier+'_electric_pump'),seal],lube,650,820,eu)
       part(metal+'_engine',[ad(previous+'_engine'),ad('engine_frame'),'4x '+ad(metal+'_plate'),local,gt(tier+'_electric_motor'),gt(tier+'_electric_pump')],oil,850,1220,eu)
       var plate=ad(metal+'_plate'); skin=[ad('tier_'+index+'_rocket'),local,plate,plate,plate,plate]

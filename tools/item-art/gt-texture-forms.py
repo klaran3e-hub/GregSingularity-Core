@@ -118,12 +118,12 @@ EXACT.update({
  'zpm_die_cartridge':'plate_casting_mold','zpm_glacio_lamella':'foil','spent_iv_photoresist':'glass_tube'
 })
 WORKSHOP={
- 'charge':'copper_charge iron_charge tin_charge gold_charge bronze_charge','pot':'fired_crucible unfired_crucible',
+ 'charge':'copper_charge iron_charge tin_charge gold_charge bronze_charge roasted_alloy_feed','pot':'fired_crucible unfired_crucible',
  'tuyere':'green_tuyere fired_tuyere','waveguide':'luv_optical_blank luv_polished_waveguide',
  'hinge':'iron_hinge','teeth':'saw_teeth','blade':'lapped_edge','wheel':'grinding_runner',
  'grate':'kiln_grate','charge_tray':'refinery_tray','barbus':'iv_busbar_blank luv_busbar zpm_flux_busbar final_isolated_bus final_reserve_bus',
  'solder_iron':'bench_soldering_iron','fibre':'plant_fibre washed_fibre retting_bundle retted_bundle',
- 'clay_lump':'clay_mortar clay_slip_cake','mould':'green_ingot_mould ingot_mould',
+ 'clay_lump':'clay_mortar clay_slip_cake','mould':'green_ingot_mould ingot_mould','paired_mould':'bronze_mould_frame',
  'plate_stack':'circuit_laminate uv_structural_laminate zpm_neutron_laminate iv_bonded_billet iv_layered_billet'
 }
 for silhouette,names in WORKSHOP.items():

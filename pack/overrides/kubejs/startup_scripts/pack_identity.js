@@ -1,3 +1,5 @@
+Platform.mods.kubejs.name = 'GregSingularity Core'
+
 const GsCreativeItems = Java.loadClass('gtibd.addon.RegistryMigration')
 const gsCreativeTabs = [
   'gtceu:item', 'gtceu:tool', 'gtceu:machine', 'ad_astra:main',
@@ -11,17 +13,6 @@ const gsCreativeFuels = [
   'kubejs:europa_transfer_medium', 'kubejs:titan_flight_matrix'
 ]
 
-function gsFuelContainer(fluid) {
-  if (fluid === 'ad_astra:fuel') return Item.of('ad_astra:fuel_bucket')
-  if (fluid === 'ad_astra:cryo_fuel') return Item.of('ad_astra:cryo_fuel_bucket')
-  const fluidUtil = Java.loadClass('net.minecraftforge.fluids.FluidUtil')
-  const action = Java.loadClass('net.minecraftforge.fluids.capability.IFluidHandler$FluidAction')
-  const cell = Item.of('gtceu:universal_fluid_cell').copy()
-  const tank = fluidUtil.getFluidHandler(cell).orElse(null)
-  if (tank && tank.fill(Fluid.of(fluid, 1000), action.EXECUTE) === 1000) return tank.getContainer().copy()
-  return Item.empty
-}
-
 gsCreativeTabs.forEach(tab => {
   StartupEvents.modifyCreativeTab(tab, event => {
     const items = []
@@ -32,8 +23,8 @@ gsCreativeTabs.forEach(tab => {
     })
     if (tab === 'ad_astra:main') {
       gsCreativeFuels.forEach(id => {
-        const cell = gsFuelContainer(id)
-        if (!cell.isEmpty()) items.push(cell)
+        const bucket = Item.of(id + '_bucket')
+        if (!bucket.isEmpty()) items.push(bucket)
       })
     }
     event.add(items)
@@ -41,7 +32,7 @@ gsCreativeTabs.forEach(tab => {
 })
 
 StartupEvents.modifyCreativeTab('kubejs:tab', event => {
-  const moved = []
+  const moved = gsCreativeFuels.map(id => id + '_bucket')
   gsCreativeTabs.forEach(tab => GsCreativeItems.itemsInTab(tab).forEach(id => moved.push(String(id))))
   event.remove(Ingredient.of(moved))
 })

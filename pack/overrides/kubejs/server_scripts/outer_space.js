@@ -33,6 +33,14 @@ ServerEvents.recipes(event=>{
     ['uv','freighter','freighter_drive','ad_astra:gregsingularity_courier',k('europa_phase_ceramic'),k('uv_phase_interlock'),'gtceu:tritanium_plate','titan_flight_matrix',507904]
   ]
   stages.forEach(([tier,ship,drive,previous,local,calibration,plate,fuel,eu],i)=>{
+    const padName = 'gregsingularity_launch_pad_tier_' + (5 + i)
+    event.remove({output:ad(padName)})
+    process('assembler', padName)
+      .itemInputs('2x '+gt(tier+'_machine_hull'), '4x '+gt(tier+'_electric_piston'), '2x '+gt(tier+'_sensor'),
+        '8x '+k('pressed_steel_frame'), '24x '+plate, '4x '+local, calibration)
+      .inputFluids(f(gt('soldering_alloy'), 2592 + i * 1728))
+      .itemOutputs(ad(padName)).duration(2880 + i * 720).EUt(eu)
+
     const line = process('assembly_line', drive)
     const inputs = [gt(tier+'_machine_hull'), '2x '+gt(tier+'_electric_pump'), '2x '+gt(tier+'_electric_motor'),
       '2x '+gt(tier+'_sensor'), '4x '+gt(tier+'_field_generator'), '16x '+plate, '2x '+local,

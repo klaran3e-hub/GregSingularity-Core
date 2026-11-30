@@ -77,7 +77,7 @@ for(const s of worlds) {
   const biome=get(data+'worldgen/biome/ceres_salt_basins')
   biome.effects.sky_color=s.sky;biome.effects.fog_color=s.sky;biome.features[6]=['zero_shift:'+s.core,ns+'_'+s.ore]
   save(data+'worldgen/biome/'+s.biome,biome)
-  ore(s.core,'kubejs:'+s.core,s.stone,14,6,20,62)
+  ore(s.core,'ad_astra:gregsingularity_'+s.core,s.stone,14,6,20,62)
   ore(s.id+'_'+s.ore,'gtceu:'+s.ore+'_ore',s.stone,18,5,12,52)
 }
 

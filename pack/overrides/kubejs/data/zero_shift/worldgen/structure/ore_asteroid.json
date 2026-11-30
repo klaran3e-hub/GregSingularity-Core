@@ -1,6 +1,6 @@
 {
   "type": "minecraft:jigsaw",
-  "biomes": "ad_astra:orbit",
+  "biomes": "#zero_shift:minable_asteroid_fields",
   "step": "underground_structures",
   "spawn_overrides": {},
   "start_pool": "zero_shift:ore_asteroids",

@@ -22,12 +22,35 @@ def workshop(kind,name,texture,rgb):
         shell.polygon([(2,4),(4,2),(11,2),(13,3),(14,4),(13,6),(4,6)],fill=tone(clay,1.22))
         shell.polygon([(3,4),(5,3),(10,3),(12,4),(11,5),(4,5)],fill=(67,48,41))
         shell.line([(3,4),(5,2),(8,2)],fill=tone(clay,1.47));shell.line([(4,6),(10,6)],fill=tone(clay,1.09))
-        if kind=='charge':
+        if name=='roasted_alloy_feed':
+            shell.polygon([(4,4),(6,3),(10,3),(12,4),(11,5),(5,5)],fill=(110,64,37))
+            shell.line([(5,4),(7,3),(10,3)],fill=(204,133,72))
+            shell.line([(6,5),(8,4),(10,4)],fill=(168,93,45))
+            for x,y,c in ((6,3,(237,176,98)),(9,4,(212,139,67)),(11,4,(242,174,93))):
+                shell.point((x,y),fill=c)
+        elif kind=='charge':
             # Separate pieces of feed are visible inside the rim. The body has the same clay in all five materials.
             for x,y,k in ((4,4,.81),(5,3,1.04),(6,4,.69),(7,4,1.13),(8,3,.81),(9,3,1.18),(10,4,.73),(11,4,.96)):
                 shell.point((x,y),fill=tone(rgb,k))
         return pottery,refs
-    if kind=='tuyere' or kind=='waveguide':
+    if kind=='paired_mould':
+        refs=[brick,'item/material_sets/dull/plate','item/material_sets/metallic/bolt']
+        polygon([(1,7),(9,2),(15,5),(14,10),(6,15),(1,12)],(58,38,29))
+        polygon([(1,8),(6,11),(14,6),(13,10),(6,14),(2,12)],(113,73,51))
+        polygon([(1,7),(9,2),(15,5),(6,11)],(166,106,64))
+        line([(2,7),(9,3),(13,5)],(227,164,104))
+        line([(2,8),(6,10),(13,6)],(149,96,64))
+        # These two cavities are separated by a raised refractory web.
+        polygon([(3,7),(8,4),(10,5),(5,8)],(42,35,32))
+        polygon([(6,9),(11,6),(13,7),(8,10)],(42,34,30))
+        line([(4,7),(8,5),(9,5)],(93,55,42))
+        line([(7,9),(11,7),(12,7)],(100,57,39))
+        line([(5,9),(10,6)],(210,147,90))
+        line([(3,9),(3,12),(5,13)],(171,105,49))
+        line([(11,9),(12,8),(12,10),(10,11)],(204,131,65))
+        for pos in ((2,9),(6,12),(13,8),(9,3)):
+            d.point(pos,fill=(242,191,116))
+    elif kind=='tuyere' or kind=='waveguide':
         refs=['item/glass_tube',brick] if kind=='tuyere' else ['item/glass_tube','item/blue_glass_lens']
         polygon([(1,10),(3,8),(9,3),(12,2),(14,4),(14,6),(7,12),(4,14),(2,13)],ink)
         polygon([(2,10),(4,8),(11,3),(13,4),(11,6),(5,12),(3,12)],mid)

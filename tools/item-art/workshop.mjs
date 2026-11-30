@@ -371,6 +371,7 @@ export default function drawWorkshop({ item, poly, rect, ellipse, line, px }) {
   item('washed_gold_grit', () => concentrate('#b8904f','#efcf7a','#79613d'))
   item('gold_charge', () => crucible(clayBody,clayLip,clayDark,['#ad8240','#f9dc88']))
   item('bronze_charge', () => crucible(clayBody,clayLip,clayDark,['#88573d','#d19670','#9ca8aa']))
+  item('roasted_alloy_feed', () => crucible(clayBody,clayLip,clayDark,['#a4572d','#e5a052']))
   item('ore_tailings', () => powder('#64645f','#9f9380','#434543',[[2,22],[3,27],[22,15],[25,18],[29,22],[28,28]]))
 
   item('wooden_joint', () => {

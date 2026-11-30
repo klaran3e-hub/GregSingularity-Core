@@ -28,43 +28,9 @@
           2.6
         ],
         "scale": [
-          0.1471,
-          0.1471,
-          0.1471
-        ]
-      },
-      "thirdperson_righthand": {
-        "rotation": [
-          -110,
-          0,
-          -90
-        ],
-        "translation": [
-          -28.46,
-          6.64,
-          -10.48
-        ],
-        "scale": [
-          0.452,
-          0.452,
-          0.452
-        ]
-      },
-      "thirdperson_lefthand": {
-        "rotation": [
-          -110,
-          0,
-          -90
-        ],
-        "translation": [
-          -28.46,
-          6.64,
-          -10.48
-        ],
-        "scale": [
-          0.452,
-          0.452,
-          0.452
+          0.06021,
+          0.06021,
+          0.06021
         ]
       },
       "ground": {
@@ -74,9 +40,9 @@
           0
         ],
         "scale": [
-          0.143,
-          0.143,
-          0.143
+          0.05853,
+          0.05853,
+          0.05853
         ]
       },
       "fixed": {
@@ -86,9 +52,9 @@
           0
         ],
         "scale": [
-          0.125,
-          0.125,
-          0.125
+          0.05116,
+          0.05116,
+          0.05116
         ]
       },
       "head": {
@@ -98,9 +64,9 @@
           0
         ],
         "scale": [
-          0.237,
-          0.237,
-          0.237
+          0.097,
+          0.097,
+          0.097
         ]
       }
     }
@@ -113,6 +79,18 @@
       }
     },
     "firstperson_lefthand": {
+      "elements": [],
+      "textures": {
+        "particle": "gtibd_core:entity/freighter"
+      }
+    },
+    "thirdperson_righthand": {
+      "elements": [],
+      "textures": {
+        "particle": "gtibd_core:entity/freighter"
+      }
+    },
+    "thirdperson_lefthand": {
       "elements": [],
       "textures": {
         "particle": "gtibd_core:entity/freighter"

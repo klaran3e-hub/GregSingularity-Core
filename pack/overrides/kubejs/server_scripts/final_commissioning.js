@@ -49,6 +49,7 @@
   const GTCapabilityHelper = Java.loadClass('com.gregtechceu.gtceu.api.capability.GTCapabilityHelper')
   const ItemHandlerHelper = Java.loadClass('net.minecraftforge.items.ItemHandlerHelper')
   const Direction = Java.loadClass('net.minecraft.core.Direction')
+  const FluidAction = Java.loadClass('net.minecraftforge.fluids.capability.IFluidHandler$FluidAction')
   const Cable = Java.loadClass('com.gregtechceu.gtceu.common.blockentity.CableBlockEntity')
   const LevelEnergyNet = Java.loadClass('com.gregtechceu.gtceu.common.pipelike.cable.LevelEnergyNet')
   const Diode = Java.loadClass('com.gregtechceu.gtceu.common.machine.multiblock.part.DiodePartMachine')
@@ -336,6 +337,10 @@
     store(player, state)
     tell(player, names[ready] + '. Пульт засчитает секунды после переключения источника.')
   }
+  function hasCoolantOutputSpace(machine) {
+    const coolant = Fluid.of('kubejs:final_return_coolant', 3200)
+    return machine.exportFluids.fillInternal(coolant, FluidAction.SIMULATE) === coolant.getAmount()
+  }
   function collect(state, role, machine, archive, required, accepted) {
     const handler = machine.exportItems
     const countKey = role + '_count'
@@ -534,6 +539,7 @@
       state.putInt('archiveWait', Math.min(archiveWait, maxArchiveWait))
       state.putString('reason', archiveWait >= maxArchiveWait ? 'Проверь свободное место в бочках выдачи и выходы станков.' :
         simultaneous && elapsed >= spec.seconds ? 'Ожидание выдачи подтверждённых партий трёх линий.' :
+        !hasCoolantOutputSpace(site.polymer) ? 'Отведи возвратный теплоноситель из выходного бака реактора.' :
         !measured ? 'Пауза. Недостаточная выдача выбранного накопителя.' :
           !eligible ? 'Стабилизация показаний питания.' : simultaneous && !together && elapsed < spec.seconds ?
           'Все три линии должны работать одновременно без остановок.' : !working ? 'Жду работающую линию партии UV.' : '')

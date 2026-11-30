@@ -58,9 +58,9 @@ bloomery_shoulder|Секция с фурмой под оголовком шах�
 bloomery_stack|Оголовок горна. Ставится над секцией с фурмой.|Shaft crown. Install above the tuyere section.
 bloomery_casting_basin|Ставится спереди горна у выпускного отверстия.|Place at the front of the bloomery below the tap hole.
 green_tuyere|Обожги, прежде чем встраивать воздушный канал в горн.|Fire before fitting the air passage into the bloomery.
-fired_tuyere|Вставка воздушного канала в заплечиках горна.|Lines the air inlet in the shoulder of the bloomery.
+fired_tuyere|Вставка воздушного канала в заплечиках горна.|Lines the air inlet in the shoulder of the bloomery.|Обожги сырую фурму в печи или паровой плавильне сплавов.|Fire a green tuyere in a furnace or Steam Alloy Smelter.
 green_ingot_mould|Обожги форму перед разливкой металла.|Fire the mould before casting metal.
-ingot_mould|Оснастка горна для разливки металла в слитки.|Bloomery tooling for casting metal into ingots.
+ingot_mould|Оснастка горна для разливки металла в слитки.|Bloomery tooling for casting metal into ingots.|Обожги сырую форму в печи или паровой плавильне сплавов.|Fire the green mould in a furnace or Steam Alloy Smelter.
 bronze_mould_frame|Удерживает изложницу при разливке бронзы в горне.|Holds the mould while bronze is cast in the bloomery.
 hearth_bellows|Подают воздух к фурме. Нужны для сборки горна.|Feed air to the tuyere. Used to assemble the bloomery.
 kiln_grate|Образует колосник печи и нижнюю часть узла горна.|Forms the grate in a furnace or bloomery assembly.
@@ -71,7 +71,7 @@ tin_charge|В полевом горне из шихты выплавляется
 iron_charge|В полевом горне восстанавливается до железной крицы.|Reduce in the bloomery to obtain an iron bloom.
 gold_charge|В полевом горне из шихты выплавляется золото.|Smelt in the field bloomery to recover gold.
 bronze_charge|Сперва обожги медно-оловянную шихту в полевом горне.|Roast the mixed copper and tin charge in the bloomery first.
-roasted_alloy_feed|Верни в горн с оснасткой для отливки бронзы.|Return to the bloomery with casting tooling to obtain bronze.
+roasted_alloy_feed|Поставь тигель в горн и отлей бронзу. После отливки забери пустой тигель.|Return this crucible to the bloomery to cast bronze. Collect the empty crucible after casting.
 iron_bloom|Прокуй крицу в слиток или используй в шихте для стали.|Forge into an iron ingot or add it to a steel charge.
 @Кузница и пар|Forge and steam
 copper_strap|Скрепляет втулки валов и трубные регистры котла.|Binds shaft bushings and boiler tube registers.

@@ -1,11 +1,14 @@
-"""Bake the three original GTIBD airframes as faceted Forge models, in 1/16-block units."""
-from math import cos, hypot, pi, sin, sqrt
+"""Bake the Tier II–VII Forge models from the original spacecraft profiles."""
+from math import atan2, cos, hypot, pi, sin, sqrt
 from pathlib import Path
 import json
 
 ASSETS = Path(__file__).resolve().parents[2] / 'pack/overrides/kubejs/assets'
-EARLY_SHIPS = tuple(f'tier_{tier}_rocket' for tier in range(1, 5))
+EARLY_SHIPS = tuple(f'tier_{tier}_rocket' for tier in range(2, 5))
 SHIPS = (*EARLY_SHIPS, 'surveyor', 'courier', 'freighter')
+# The standing dimensions match the entity envelopes in FieldworkSpace.
+DIMENSIONS = dict(zip(SHIPS, ((9.5, 3.0), (11, 3.45), (12.5, 3.9),
+                              (14, 4.4), (15.75, 4.9), (17.5, 5.4))))
 # Each tile is a hand-painted 16x16 material in the ship's 160px skin.
 MATERIALS = ('skin', 'plate', 'enamel', 'stripe', 'graphite', 'ceramic', 'ribs',
              'exhaust', 'throat', 'silver', 'sensor', 'glass', 'glass_edge',
@@ -42,6 +45,10 @@ class Airframe:
         self.faces=[]
         self.hatch_faces=[]
         self.engine_faces=[]
+        self.legs=[]
+        self.shoes=[]
+        self.joints=[]
+        self.nozzles=[]
 
     @staticmethod
     def index(table, values):
@@ -124,20 +131,45 @@ class Airframe:
             return [tuple(p[k]+radius*(u[k]*cos(2*pi*i/sides)+v[k]*sin(2*pi*i/sides)) for k in range(3)) for i in range(sides)]
         self.solid(ring(start),ring(end),skin,skin)
 
-    def save(self, folder):
+    def leg(self, start, shoe_start, pivot, ankle):
+        self.legs.append(self.faces[start:shoe_start])
+        self.shoes.append(self.faces[shoe_start:])
+        del self.faces[start:]
+        self.joints.append((pivot, ankle))
+
+    def save(self, folder, height, width):
+        bottom = min(y for _, y, _ in self.points)
+        top = max(y for _, y, _ in self.points)
+        radius = max(hypot(x - .5, z - .5) for x, _, z in self.points)
+        vertical = height / (top - bottom)
+        horizontal = (width - .04) / (2 * radius)
+        points = [(.5 + (x - .5) * horizontal, (y - bottom) * vertical,
+                   .5 + (z - .5) * horizontal) for x, y, z in self.points]
+        normals = [unit((x / horizontal, y / vertical, z / horizontal)) for x, y, z in self.normals]
         fmt=lambda q:' '.join(f'{x:.6f}'.rstrip('0').rstrip('.') or '0' for x in q)
         rows=['# Original GTIBD spacecraft. Coordinates are in Minecraft blocks.',
               f'mtllib {self.name}.mtl']
-        for prefix,table in [('v',self.points),('vt',self.uvs),('vn',self.normals)]:
+        for prefix,table in [('v', points), ('vt', self.uvs), ('vn', normals)]:
             rows.extend(prefix+' '+fmt(k) for k in table)
         rows+=['g airframe','usemtl hull',*self.faces,
                'g access_hatch','usemtl hull',*self.hatch_faces,
                'g engine_core','usemtl hull',*self.engine_faces]
+        for i, faces in enumerate(self.legs):
+            rows.extend((f'g gear_{i}', 'usemtl hull', *faces))
+        for i, faces in enumerate(self.shoes):
+            rows.extend((f'g shoe_{i}', 'usemtl hull', *faces))
         (folder/(self.name+'.obj')).write_text('\n'.join(rows)+'\n',encoding='ascii')
         (folder/(self.name+'.mtl')).write_text(f'newmtl hull\nKd 1 1 1\nmap_Kd gtibd_core:entity/{self.name}\n',encoding='ascii')
+        def scaled(p):
+            x, y, z = p
+            return x * horizontal / 16, (y / 16 - bottom) * vertical, z * horizontal / 16
+        joints = [folding_geometry(scaled(hinge), scaled(ankle)) for hinge, ankle in self.joints]
+        nozzles = [(*scaled((x, y, z)), radius * horizontal / 16) for x, z, y, radius in self.nozzles]
+        return max(vertical, horizontal), joints, nozzles
 
 
 def engine(ship,x,z,y,r):
+    ship.nozzles.append((x, z, y, r))
     # A recessed dark throat is visible from below; no flat cap across the bell.
     ship.lathe(x,z,[(y,r,'silver'),(y+.7,r,'exhaust'),(y+3.6,r*.75,'ribs'),
                     (y+6,r*.47,'graphite'),(y+8,r*.52,'exhaust')],8,bottom=False)
@@ -149,11 +181,15 @@ def engine(ship,x,z,y,r):
 
 
 def landing_leg(ship,a,base,spread):
+    first=len(ship.faces)
     joint=coords(a,base,16); knee=coords(a,spread-2,5)
+    ankle=coords(a,spread,1.7)
     ship.strut(joint,knee,1.2,'graphite')
-    ship.strut(knee,coords(a,spread,1.7),.85,'silver')
-    ship.strut(coords(a,base-.5,8),coords(a,spread-1.2,3.5),.6,'silver')
+    ship.strut(knee,ankle,.85,'silver')
+    ship.strut(coords(a,base-.3,15),coords(a,spread-1.2,3.5),.6,'silver')
+    shoe_start=len(ship.faces)
     ship.swept(a,[(spread-3,.4),(spread+2.7,.4),(spread+2.1,1.8),(spread-1.6,2.2)],3.5,'graphite','silver')
+    ship.leg(first, shoe_start, joint, ankle)
 
 
 def cockpit(ship,start,r,height,heavy=False):
@@ -168,22 +204,24 @@ def cockpit(ship,start,r,height,heavy=False):
                    'glass','graphite',taper=-r*.22)
 
 
-def launch_rocket(ship):
-    ship.lathe(0,0,[(5,4,'graphite'),(11,5.6,'ribs'),(15,6,'enamel'),(20,6,'plate'),
-                    (35,6,'skin'),(41,6,'stripe'),(45,6,'skin')],8)
-    cockpit(ship,45,6,8,True)
-    ship.lathe(0,0,[(53,4.3,'cream'),(60,3.5,'enamel'),(66,1.7,'silver'),(68,.65,'cap')],8)
-    engine(ship,0,0,.6,4.25)
-    for i in range(3):
-        a=2*pi*i/3+pi/3
-        ship.swept(a,[(4.9,22),(11.5,7),(12.5,5.5),(12,15),(6,27)],1.25,'enamel','silver')
-        ship.strut(coords(a,5.7,11),coords(a,11,1.2),.63,'graphite')
-        ship.plate(a,10.9,.3,2.3,1.15,1.3,'silver')
-    ship.hatch(5.65,29,4.05,7,.55,'silver')
-    ship.plate(0,5.63,39,4,4.8,.4,'mark')
-    for a in (pi/2,3*pi/2):
-        ship.plate(a,5.4,18,1.8,8.1,.55,'vents','silver')
-        ship.strut(coords(a,5.75,28),coords(a,5.95,41),.35,'silver')
+def service_rack(ship, angle, radial, start, end, width):
+    """Recessed access panel, exposed lines, and clamps on a flat hull facet."""
+    span = end - start
+    ship.plate(angle, radial - .15, start, width, span, .54, 'graphite', 'silver')
+    ship.plate(angle, radial + .34, start + .45, width - .72, span - .90, .15, 'vents', 'ribs')
+    for tangent in (-width * .31, width * .31):
+        ship.strut(coords(angle, radial + .63, start + .7, tangent),
+                   coords(angle, radial + .63, end - .55, tangent), .27, 'silver', 4)
+    for y in (start + 1.1, start + span * .5, end - 1.3):
+        ship.plate(angle, radial + .52, y, width - .28, .62, .38, 'latch', 'graphite')
+    ship.plate(angle, radial + .51, end - .9, .50, .45, .20, 'amber')
+
+
+def structural_bands(ship, radius, sides, levels):
+    for y in levels:
+        ship.lathe(0, 0, [(y, radius + .05, 'graphite'), (y + .4, radius + .38, 'ribs'),
+                            (y + 1, radius + .38, 'silver'), (y + 1.35, radius + .05, 'silver')],
+                   sides, top=False, bottom=False)
 
 
 def transfer_rocket(ship):
@@ -198,13 +236,20 @@ def transfer_rocket(ship):
         ship.lathe(x,z,[(5,2.1,'graphite'),(11,2.6,'plate'),(31,2.6,'enamel'),
                         (37,2.35,'stripe'),(42,1.6,'silver'),(45,.65,'cap')],8)
         engine(ship,x,z,.65,1.9)
-        ship.strut(coords(a,6,11),coords(a,12.4,1.4),.65,'graphite')
+        first=len(ship.faces)
+        joint, ankle = coords(a,6,11), coords(a,12.4,1.4)
+        ship.strut(joint,ankle,.65,'graphite')
+        shoe_start=len(ship.faces)
         ship.plate(a,11.4,.4,2.9,1.1,2,'silver')
+        ship.leg(first, shoe_start, joint, ankle)
     ship.hatch(6.36,32,4.25,8,.6)
     ship.plate(0,6.12,44,4.3,5,.4,'mark')
     for a in (pi*.78,pi*1.22):
         ship.plate(a,6.3,30,1.85,11.6,.8,'spine','silver')
         ship.plate(a,5.9,46,1.7,3.6,.65,'amber','graphite')
+    structural_bands(ship, 6.7, 10, (23.4, 35.5))
+    for a in (pi * .4, pi * 1.6):
+        service_rack(ship, a, 6.34, 25.5, 34.8, 2.50)
 
 
 def expedition_rocket(ship):
@@ -219,12 +264,19 @@ def expedition_rocket(ship):
         ship.swept(a,[(9,16),(12.8,11),(12.9,18),(8,32)],3.0,'heatshield','graphite')
         ship.plate(a,7.35,39,3.9,10,.56,'radiator','silver')
     for a in (pi/4,3*pi/4,5*pi/4,7*pi/4):
-        ship.strut(coords(a,7,15),coords(a,12.6,2.2),.85,'graphite')
+        first=len(ship.faces)
+        joint, ankle = coords(a,7,15), coords(a,12.6,2.2)
+        ship.strut(joint,ankle,.85,'graphite')
+        shoe_start=len(ship.faces)
         ship.plate(a,11.4,.4,2.8,1.8,2,'silver')
+        ship.leg(first, shoe_start, joint, ankle)
     ship.hatch(7.27,36,4.7,8.4,.7)
     ship.plate(0,7.08,47.6,4.75,5.25,.45,'mark')
     ship.plate(pi,6.91,42,4.5,8.7,1.1,'foil','silver')
     ship.plate(pi,7.98,44,3.1,4.3,.4,'sensor','glass_edge')
+    structural_bands(ship, 7.6, 10, (29.5, 40.9))
+    for a in (pi * .4, pi * 1.6):
+        service_rack(ship, a, 7.20, 31.5, 40.3, 2.80)
 
 
 def long_range_rocket(ship):
@@ -242,13 +294,20 @@ def long_range_rocket(ship):
         engine(ship,x,z,.75,2.55)
         ship.swept(a,[(8,13),(14.7,7),(15,16),(13,25),(8,27)],2.2,'heatshield','silver')
         ship.swept(a,[(8,44),(12.6,38),(13.4,41),(10.8,52),(8,51)],2,'radiator','silver')
-        ship.strut(coords(a,7.5,14),coords(a,15.2,1.9),.78,'graphite')
+        first=len(ship.faces)
+        joint, ankle = coords(a,7.5,14), coords(a,15.2,1.9)
+        ship.strut(joint,ankle,.78,'graphite')
+        shoe_start=len(ship.faces)
         ship.plate(a,14.1,.4,3,1.4,2,'silver')
+        ship.leg(first, shoe_start, joint, ankle)
     ship.hatch(7.8,38,5.55,9.4,.68,'silver')
     ship.plate(0,7.72,51,5.3,6,.5,'mark')
     for a in (pi/2,3*pi/2):
         ship.plate(a,7.78,29,3.7,15.5,1.0,'radiator','silver')
         ship.strut(coords(a,7.98,47),coords(a,7.76,60),.48,'silver')
+    structural_bands(ship, 8.2, 10, (24.5, 46.4))
+    for a in (pi * .2, pi * 1.8):
+        service_rack(ship, a, 7.83, 26.2, 42.6, 3.05)
 
 
 def survey(ship):
@@ -273,9 +332,13 @@ def survey(ship):
     a=-pi*.39
     ship.plate(a,8.8,49,5.8,8,1.8,'foil')
     ship.plate(a,10.55,51,3.8,4.1,1.1,'sensor','graphite')
-    ship.strut(coords(a,9.8,57),coords(a,8.1,70),.55,'silver')
+    ship.plate(a,8.7,54.2,1.6,2.4,.62,'latch','graphite')
+    ship.strut(coords(a,8.85,55.1),coords(a,8.1,70),.55,'silver')
     for a in (pi*.62,pi*1.22):
         ship.plate(a,9.35,26,2.1,18,.95,'spine','graphite')
+    structural_bands(ship, 10, 10, (25.7, 38.6))
+    service_rack(ship, pi * .4, 9.5, 27.8, 37.5, 3.2)
+    ship.plate(pi, 8.55, 55.8, 3.7, 3.2, .65, 'sensor', 'foil')
 
 
 def courier(ship):
@@ -305,6 +368,9 @@ def courier(ship):
         ship.plate(a,8.8,38,4.3,17,1.0,'radiator','silver')
     for a in (0,pi):
         ship.swept(a,[(8,18),(13,10),(13,17),(8,29)],1.8,'graphite','silver')
+    structural_bands(ship, 9.8, 10, (34.5,))
+    for a in (pi * .2, pi * 1.8):
+        service_rack(ship, a, 9.03, 39.5, 53.0, 3.4)
 
 
 def freighter(ship):
@@ -313,7 +379,8 @@ def freighter(ship):
         (64,12,'graphite'),(67,11.6,'skin'),(75,11,'stripe'),(78,11,'graphite')],8)
     cockpit(ship,78,11.2,12,True)
     ship.lathe(0,0,[(90,8,'skin'),(93,8.2,'stripe'),(96,7.8,'cream'),(102,5.3,'plate'),
-                     (107,3.4,'graphite'),(109,3.5,'silver'),(111,2.6,'cap')],8)
+                     (107,3.4,'graphite'),(109,3.5,'silver'),(111,2.6,'cap'),
+                     (111.28,1.03,'graphite'),(111.72,.74,'ribs'),(114.6,.51,'silver'),(115,.43,'enamel')],8)
     engine(ship,0,0,2,6.1)
     for a in (pi/4,3*pi/4,5*pi/4,7*pi/4):
         x,_,z=coords(a,15.6,0)
@@ -334,22 +401,14 @@ def freighter(ship):
     ship.plate(0,10.8,70,6.8,5.5,.9,'mark')
     for a in (pi*.76,pi*1.24):
         ship.plate(a,11.1,48,3.3,15,1.2,'vents','silver')
-    ship.lathe(-2.8,2.1,[(111,.7,'silver'),(115,.5,'enamel')],5)
+    structural_bands(ship, 12, 8, (46.8, 60.9))
+    for a in (pi / 4, 7 * pi / 4):
+        service_rack(ship, a, 11.13, 49.5, 61.5, 3.8)
 
 
 # Keep the original carry scale and center the hull above Ad Astra's raised arms.
 # Minecraft mirrors this transform for the left hand.
-OVERHEAD_DISPLAY = {
-    'tier_1_rocket': ([-24.95, 6.52, -10.14], 0.65),
-    'tier_2_rocket': ([-25.78, 6.54, -10.25], 0.62),
-    'tier_3_rocket': ([-26.53, 6.55, -10.34], 0.59),
-    'tier_4_rocket': ([-27.23, 6.57, -10.41], 0.565),
-    'surveyor': ([-27.79, 6.58, -10.47], 0.542),
-    'courier': ([-28.07, 6.32, -9.59], 0.505),
-    'freighter': ([-28.46, 6.64, -10.48], 0.452),
-}
 DISPLAY_FRAMING = {
-    'tier_1_rocket': (0.221, -5.27, 0.192, 0.329),
     'tier_2_rocket': (0.209, -5.43, 0.179, 0.314),
     'tier_3_rocket': (0.192, -5.62, 0.168, 0.302),
     'tier_4_rocket': (0.181, -5.74, 0.159, 0.292),
@@ -358,7 +417,6 @@ DISPLAY_FRAMING = {
     'freighter': (0.143, -6.03, 0.125, 0.237),
 }
 GUI_FRAMING = {
-    'tier_1_rocket': ([1.4, -3.25, 2.18], 0.239),
     'tier_2_rocket': ([1.55, -3.42, 2.25], 0.215),
     'tier_3_rocket': ([1.62, -3.65, 2.30], 0.196),
     'tier_4_rocket': ([1.68, -3.79, 2.38], 0.184),
@@ -368,21 +426,19 @@ GUI_FRAMING = {
 }
 
 
-def item_model(name, mesh):
+def item_model(name, mesh, world_scale):
     texture = f'gtibd_core:entity/{name}'
-    origin, scale = OVERHEAD_DISPLAY[name]
     gui_origin, gui_scale = GUI_FRAMING[name]
     ground, frame_height, frame, head = DISPLAY_FRAMING[name]
-    overhead = {'rotation': [-110, 0, -90], 'translation': origin, 'scale': [scale] * 3}
     display = {
         'gui': {'rotation': [-41, -170, -26], 'translation': gui_origin, 'scale': [gui_scale] * 3},
-        'thirdperson_righthand': overhead,
-        'thirdperson_lefthand': overhead,
         'ground': {'translation': [0, 1.5, 0], 'scale': [ground] * 3},
         'fixed': {'translation': [0, frame_height, 0], 'scale': [frame] * 3},
         'head': {'translation': [0, 8, 0], 'scale': [head] * 3},
     }
-    # Render an empty model in first person rather than transforming the world mesh.
+    for transform in display.values():
+        transform['scale'] = [round(value / world_scale, 5) for value in transform['scale']]
+    # RocketCarry anchors the third-person model directly to the player.
     hidden = {'elements': [], 'textures': {'particle': texture}}
     return {
         'loader': 'forge:separate_transforms',
@@ -392,30 +448,108 @@ def item_model(name, mesh):
         'perspectives': {
             'firstperson_righthand': hidden,
             'firstperson_lefthand': hidden,
+            'thirdperson_righthand': hidden,
+            'thirdperson_lefthand': hidden,
         },
     }
+
+
+def folding_geometry(hinge, ankle):
+    x, y, z = hinge
+    r = hypot(x, z)
+    # The ankle ends directly above the hinge. Its own pivot straightens the shoe against the hull.
+    outward = (ankle[0] * x + ankle[2] * z) / r - r
+    return (*hinge, *ankle, atan2(outward, ankle[1] - y))
+
+
+def tier_one_gear(folder):
+    """Split the foot plates of the existing Tier I mesh and measure its actual joints."""
+    name = 'tier_1_rocket'
+    model = folder / f'{name}.obj'
+    rows = model.read_text(encoding='ascii').splitlines()
+    points = []
+    groups = {}
+    group = None
+    for row in rows:
+        if row.startswith('v '):
+            x, y, z = map(float, row.split()[1:])
+            points.append((x - .5, y, z - .5))
+        if row.startswith('g '):
+            group = row[2:]
+            groups[group] = []
+        if row.startswith('f '):
+            groups[group].append(row)
+
+    names = ('port', 'center', 'starboard')
+    if 'port_shoe' not in groups:
+        for side in reversed(names):
+            gear = side + '_gear'
+            shoe = side + '_shoe'
+            plate = groups[gear][-6:]
+            start = rows.index(plate[0], rows.index(f'g {gear}') + 1)
+            rows[start:start] = [f'g {shoe}', 'usemtl hull']
+            groups[shoe] = plate
+            groups[gear] = groups[gear][:-6]
+        model.write_text('\n'.join(rows) + '\n', encoding='ascii')
+
+    def vertices(faces):
+        indices = {int(part.split('/')[0]) - 1 for face in faces for part in face.split()[1:]}
+        return [points[i] for i in sorted(indices)]
+
+    def center(points):
+        return tuple(sum(values) / len(values) for values in zip(*points))
+
+    pivots = []
+    for side in names:
+        strut = vertices(groups[side + '_gear'])
+        low, high = min(p[1] for p in strut), max(p[1] for p in strut)
+        hinge = center([p for p in strut if p[1] > high - .07])
+        ankle = center([p for p in strut if p[1] < low + .05])
+        pivots.append(folding_geometry(hinge, ankle))
+
+    base = json.loads((folder / f'{name}_body.json').read_text(encoding='utf8'))
+    part_groups = {'body': ('airframe', 'airframe_details'), 'hatch': ('access_hatch',),
+                   'engine': ('engine_core',)}
+    part_groups.update({f'{side}_{part}': (f'{side}_{part}',)
+                        for side in names for part in ('gear', 'shoe')})
+    all_groups = sorted({group for visible in part_groups.values() for group in visible})
+    for part, visible in part_groups.items():
+        visibility = {group: False for group in all_groups if group not in visible}
+        (folder / f'{name}_{part}.json').write_text(
+            json.dumps({**base, 'visibility': visibility}, indent=2) + '\n', encoding='utf8')
+    return pivots
 
 
 def build():
     folder=ASSETS/'gtibd_core/models/vehicle'
     folder.mkdir(parents=True,exist_ok=True)
-    crafts=(launch_rocket,transfer_rocket,expedition_rocket,long_range_rocket,survey,courier,freighter)
+    crafts=(transfer_rocket,expedition_rocket,long_range_rocket,survey,courier,freighter)
+    gear_pivots=[tier_one_gear(folder)]
+    nozzle_ports=[[(0, .025837, 0, .456)]]
     for name,draw in zip(SHIPS,crafts):
-        ship=Airframe(name);draw(ship);ship.save(folder)
+        ship = Airframe(name)
+        draw(ship)
+        world_scale, pivots, nozzles = ship.save(folder, *DIMENSIONS[name])
+        gear_pivots.append(pivots)
+        nozzle_ports.append(nozzles)
         obj={'loader':'forge:obj','model':f'gtibd_core:models/vehicle/{name}.obj',
              'automatic_culling':False,'shade_quads':True,'flip_v':True,'emissive_ambient':False}
         (folder/f'{name}.json').write_text(json.dumps(obj,indent=2)+'\n',encoding='utf8')
         moving_parts = {'body':'airframe','hatch':'access_hatch','engine':'engine_core'}
+        moving_parts.update({f'gear_{i}': f'gear_{i}' for i in range(len(ship.legs))})
+        moving_parts.update({f'shoe_{i}': f'shoe_{i}' for i in range(len(ship.shoes))})
         for suffix,group in moving_parts.items():
             part = {**obj, 'visibility': {other: False for other in moving_parts.values() if other != group},
                     'textures': {'particle': f'gtibd_core:entity/{name}'}}
             (folder/f'{name}_{suffix}.json').write_text(json.dumps(part,indent=2)+'\n',encoding='utf8')
-        model = item_model(name, obj)
+        model = item_model(name, obj, world_scale)
         namespace = 'ad_astra' if name in EARLY_SHIPS else 'gtibd_core'
         item_folder = ASSETS/f'{namespace}/models/item'
         item_folder.mkdir(parents=True,exist_ok=True)
         (item_folder/f'{name}.json').write_text(json.dumps(model,indent=2)+'\n',encoding='utf8')
-        print(name,len(ship.faces)+len(ship.hatch_faces)+len(ship.engine_faces),'faces;',len(ship.points),'welded vertices')
+        count = len(ship.faces) + len(ship.hatch_faces) + len(ship.engine_faces)
+        count += sum(map(len, ship.legs)) + sum(map(len, ship.shoes))
+        print(name, count, 'faces;',len(ship.points),'welded vertices')
     atlas=ASSETS/'minecraft/atlases/blocks.json'
     atlas.parent.mkdir(parents=True,exist_ok=True)
     cfg=json.loads(atlas.read_text(encoding='utf8')) if atlas.exists() else {'sources':[]}
@@ -423,6 +557,21 @@ def build():
         entry={'type':'minecraft:single','resource':'gtibd_core:entity/'+name}
         if entry not in cfg['sources']:cfg['sources'].append(entry)
     atlas.write_text(json.dumps(cfg,indent=2)+'\n',encoding='utf8')
+    geometry = Path(__file__).resolve().parents[2] / 'addons/gtibd-core/RocketGearGeometry.java'
+    lines = ['package gtibd.addon;', '', '// Generated by tools/item-art/rocket-airframes.py from the actual meshes.',
+             'final class RocketGearGeometry {',
+             '    record Pivot(float x, float y, float z, float ankleX, float ankleY, float ankleZ, float foldAngle) {}',
+             '    record Nozzle(float x, float y, float z, float radius) {}',
+             '    static final Pivot[][] BY_TIER = {']
+    for pivots in gear_pivots:
+        args = ('new Pivot(' + ', '.join(f'{n:.6f}f' for n in pivot) + ')' for pivot in pivots)
+        lines.append('        {' + ', '.join(args) + '},')
+    lines.extend(('    };', '    static final Nozzle[][] NOZZLES = {'))
+    for nozzles in nozzle_ports:
+        args = ('new Nozzle(' + ', '.join(f'{n:.6f}f' for n in port) + ')' for port in nozzles)
+        lines.append('        {' + ', '.join(args) + '},')
+    lines.extend(('    };', '    private RocketGearGeometry() {}', '}', ''))
+    geometry.write_text('\n'.join(lines), encoding='utf8')
 
 
 if __name__=='__main__':

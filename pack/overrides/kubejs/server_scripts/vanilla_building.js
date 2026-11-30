@@ -59,8 +59,9 @@ ServerEvents.recipes(event => {
     ;[powder, color + '_concrete', glass, pane, terracotta, glaze, candle].forEach(replace)
 
     // The powder carries the material cost even when a player hardens it against water.
-    wetProcess('mixing', powder, [sand, sand, mortar, mortar, mc('gravel'), mc('gravel'), dye],
-      mc('water'), 250, powder, 2, 280)
+    event.recipes.gtceu.mixer(prefix + powder)
+      .itemInputs('2x ' + sand, '2x ' + mortar, '2x minecraft:gravel', dye)
+      .inputFluids(Fluid.of(mc('water'), 250)).itemOutputs('2x ' + mc(powder)).duration(280).EUt(24)
     wetProcess('filling', 'cure_' + color + '_concrete', [mc(powder)], mc('water'), 125,
       color + '_concrete', 1)
     wetProcess('compacting', glass, [mc('glass'), mc('glass'), dye, abrasive],

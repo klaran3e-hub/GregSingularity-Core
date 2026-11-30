@@ -82,6 +82,9 @@ ServerEvents.recipes(event => {
     B: stampedBlank, C: 'gtceu:gregsingularity_fired_crucible', S: seal, F: gt('lp_steam_furnace'), T: valve, P: plate, V: pipe
   })
 
+  workshop('charcoal_pile_igniter', 1, ['PFP', 'RBR', 'PLP'], {
+    P: plate, F: 'minecraft:flint', R: rivet, B: stampedBlank, L: lining
+  })
   workshop('wood_drum', 1, ['PJP', 'RBR', 'PSP'], {
     P: plank, J: joint, R: rivet, B: 'minecraft:barrel', S: gt('sticky_resin')
   })

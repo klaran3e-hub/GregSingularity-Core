@@ -21,9 +21,15 @@ PlayerEvents.loggedIn(event => {
   const player = event.player
   const inventory = player.inventory
   for (let slot = 0; slot < inventory.slots; slot++) upgradeLegacyFlintTool(inventory, slot)
-  if (player.persistentData.getBoolean('gtibdReceivedQuestBook')) return
-  if (inventory.count('ftbquests:book') === 0) player.give('ftbquests:book')
-  player.persistentData.putBoolean('gtibdReceivedQuestBook', true)
+  if (!Platform.isLoaded('ftbquests') || player.persistentData.getBoolean('gregSingularityFtbQuestBook')) return
+  for (let slot = 0; slot < inventory.slots; slot++) {
+    if (inventory.getStackInSlot(slot).id === 'ftbquests:book') {
+      player.persistentData.putBoolean('gregSingularityFtbQuestBook', true)
+      return
+    }
+  }
+  player.give('ftbquests:book')
+  player.persistentData.putBoolean('gregSingularityFtbQuestBook', true)
 })
 
 PlayerEvents.inventoryChanged(event => {

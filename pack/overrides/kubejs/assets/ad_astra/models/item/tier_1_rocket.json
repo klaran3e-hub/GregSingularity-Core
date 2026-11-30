@@ -33,40 +33,6 @@
           0.239
         ]
       },
-      "thirdperson_righthand": {
-        "rotation": [
-          -110,
-          0,
-          -90
-        ],
-        "translation": [
-          -24.95,
-          6.52,
-          -10.14
-        ],
-        "scale": [
-          0.65,
-          0.65,
-          0.65
-        ]
-      },
-      "thirdperson_lefthand": {
-        "rotation": [
-          -110,
-          0,
-          -90
-        ],
-        "translation": [
-          -24.95,
-          6.52,
-          -10.14
-        ],
-        "scale": [
-          0.65,
-          0.65,
-          0.65
-        ]
-      },
       "ground": {
         "translation": [
           0,
@@ -113,6 +79,18 @@
       }
     },
     "firstperson_lefthand": {
+      "elements": [],
+      "textures": {
+        "particle": "gtibd_core:entity/tier_1_rocket"
+      }
+    },
+    "thirdperson_righthand": {
+      "elements": [],
+      "textures": {
+        "particle": "gtibd_core:entity/tier_1_rocket"
+      }
+    },
+    "thirdperson_lefthand": {
       "elements": [],
       "textures": {
         "particle": "gtibd_core:entity/tier_1_rocket"

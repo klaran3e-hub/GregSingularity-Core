@@ -2,11 +2,7 @@ if (Platform.isLoaded('gtibdcrops')) {
   ServerEvents.recipes(event => {
     const crop = id => 'gtibdcrops:' + id
     const id = path => 'zero_shift:gregcrops/' + path
-    const frame = 'gtceu:gregsingularity_pressed_steel_frame'
-    for (const name of ['crop_stick', 'crop_analyzer', 'weeding_trowel']) event.remove({ output: crop(name) })
-    event.shaped('4x ' + crop('crop_stick'), ['SPS', ' F ', 'SJS'], {
-      S:'minecraft:stick', P:'gtceu:gregsingularity_wooden_peg', F:'gtceu:gregsingularity_fibre_cord', J:frame
-    }).keepIngredient(frame).id(id('crop_sticks'))
+    for (const name of ['crop_analyzer', 'weeding_trowel']) event.remove({ output: crop(name) })
     event.shaped(crop('weeding_trowel'), [' PP',' LP','H  '], {
       P:'gtceu:iron_plate', L:'gtceu:gregsingularity_tool_binding', H:'gtceu:gregsingularity_tool_handle'
     }).id(id('weeding_trowel'))

@@ -99,7 +99,7 @@
     emit([2.5, 6.02, 2.5], particles.SMOKE, [0, 0.055, 0], 0.35, 54)
     emit(mouth, particles.SMALL_FLAME, [0, 0.025, 0], 0.3, 36)
     const roasted = token([2.5, 2.58, 0.7], 'gtceu:gregsingularity_roasted_alloy_feed')
-    instruction(scene, 62, 'Забери тигель с прокалённой шихтой из третьего выхода. Переложи её обратно во вход.', mouth)
+    instruction(scene, 62, 'Забери тигель с прокалённой шихтой из третьего выхода. Поставь тигель обратно во вход.', mouth)
     clear([roasted])
 
     scene.showControls(64, mouth, PonderPointing.DOWN).withItem('gtceu:gregsingularity_ingot_mould')
@@ -136,8 +136,8 @@
     section(['gtceu:gregsingularity_ore_washing_trough','gtceu:gregsingularity_ore_tailings','gtceu:gregsingularity_copper_grit','gtceu:gregsingularity_tin_grit','gtceu:gregsingularity_iron_grit','gtceu:gregsingularity_gold_grit'],'wash','Руда и течение воды',washing)
     section(['gtceu:field_bloomery','gtceu:gregsingularity_bloomery_masonry','gtceu:gregsingularity_bloomery_shoulder','gtceu:gregsingularity_bloomery_stack','gtceu:gregsingularity_bloomery_casting_basin','gtceu:gregsingularity_hearth_bellows','gtceu:gregsingularity_bronze_charge'],'shaft','Кладка полевого горна',bloomery)
     section(['gtceu:gregsingularity_roasted_alloy_feed','gtceu:gregsingularity_bronze_mould_frame'],'cast','Второй способ литья',demo('gtceu:field_bloomery',[
-      [['gtceu:gregsingularity_bronze_charge','minecraft:charcoal','gtceu:gregsingularity_ingot_mould'],'gtceu:gregsingularity_roasted_alloy_feed','Прокали шихту отдельным циклом. Для второй операции выбери обычную или усиленную изложницу.'],
-      [['gtceu:gregsingularity_roasted_alloy_feed','gtceu:gregsingularity_bronze_mould_frame','3x minecraft:charcoal'],'2x gtceu:bronze_ingot','Три угля и парная изложница дают два слитка из одной прокалённой шихты.']]))
+      [['gtceu:gregsingularity_bronze_charge','minecraft:charcoal','gtceu:gregsingularity_ingot_mould'],'gtceu:gregsingularity_roasted_alloy_feed','Прокали шихту. Верни заполненный тигель в горн для отливки.'],
+      [['gtceu:gregsingularity_roasted_alloy_feed','gtceu:gregsingularity_bronze_mould_frame','3x minecraft:charcoal'],'2x gtceu:bronze_ingot','Три угля и усиленная изложница дают два слитка. Забери пустой тигель из отдельного выхода.']]))
     section(['gtceu:gregsingularity_forging_saddle','gtceu:gregsingularity_stamped_bronze_blank','gtceu:lp_steam_forge_hammer'],'plate','Ковка вручную и под паром',demo('minecraft:crafting_table',[
       [['2x gtceu:bronze_ingot','gtceu:flint_hammer','gtceu:gregsingularity_forging_saddle'],'gtceu:bronze_plate','На подкладке два слитка дают одну пластину. Молот изнашивается, подкладка остаётся.'],
       [['gtceu:bronze_ingot'],'gtceu:bronze_plate','Подведи пар к паровому молоту. Загрузи один слиток и забери одну пластину.','gtceu:lp_steam_forge_hammer']]))

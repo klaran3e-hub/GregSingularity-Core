@@ -28,43 +28,9 @@
           2.64
         ],
         "scale": [
-          0.1671,
-          0.1671,
-          0.1671
-        ]
-      },
-      "thirdperson_righthand": {
-        "rotation": [
-          -110,
-          0,
-          -90
-        ],
-        "translation": [
-          -28.07,
-          6.32,
-          -9.59
-        ],
-        "scale": [
-          0.505,
-          0.505,
-          0.505
-        ]
-      },
-      "thirdperson_lefthand": {
-        "rotation": [
-          -110,
-          0,
-          -90
-        ],
-        "translation": [
-          -28.07,
-          6.32,
-          -9.59
-        ],
-        "scale": [
-          0.505,
-          0.505,
-          0.505
+          0.06803,
+          0.06803,
+          0.06803
         ]
       },
       "ground": {
@@ -74,9 +40,9 @@
           0
         ],
         "scale": [
-          0.16,
-          0.16,
-          0.16
+          0.06514,
+          0.06514,
+          0.06514
         ]
       },
       "fixed": {
@@ -86,9 +52,9 @@
           0
         ],
         "scale": [
-          0.14,
-          0.14,
-          0.14
+          0.057,
+          0.057,
+          0.057
         ]
       },
       "head": {
@@ -98,9 +64,9 @@
           0
         ],
         "scale": [
-          0.264,
-          0.264,
-          0.264
+          0.10749,
+          0.10749,
+          0.10749
         ]
       }
     }
@@ -113,6 +79,18 @@
       }
     },
     "firstperson_lefthand": {
+      "elements": [],
+      "textures": {
+        "particle": "gtibd_core:entity/courier"
+      }
+    },
+    "thirdperson_righthand": {
+      "elements": [],
+      "textures": {
+        "particle": "gtibd_core:entity/courier"
+      }
+    },
+    "thirdperson_lefthand": {
       "elements": [],
       "textures": {
         "particle": "gtibd_core:entity/courier"

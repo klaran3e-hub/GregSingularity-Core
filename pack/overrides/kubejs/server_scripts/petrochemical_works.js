@@ -10,6 +10,9 @@ ServerEvents.tags('fluid', event => {
 })
 
 ServerEvents.recipes(event => {
+  event.remove({ id: 'gtceu:steam_boiler/pneumaticcraft_plastic' })
+  event.remove({ id: 'gtceu:large_boiler/pneumaticcraft_plastic' })
+
   const ks = name => global.gsItemId(name)
   const gt = name => 'gtceu:' + name
   const pnc = name => 'pneumaticcraft:' + name
