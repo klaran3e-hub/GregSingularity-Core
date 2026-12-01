@@ -14,7 +14,7 @@ const mods=process.argv[2]||path.join(root,'.dev/toolbatch-qa/mods');
 const compatibility=path.join(__dirname,'compat');
 const compatibilitySources=fs.readdirSync(compatibility,{recursive:true})
  .filter(name=>name.endsWith('.java')).map(name=>path.join(compatibility,name)).sort();
-const dependencies=['kubejs-forge-','rhino-forge-','ad_astra-forge-','botarium-forge-','resourcefullib-forge-','gtceu-','jei-','Jade-','pneumaticcraft-repressurized-'].map(prefix=>{const match=fs.readdirSync(mods).filter(n=>n.startsWith(prefix)&&n.endsWith('.jar'));if(match.length!==1)throw Error('Expected one '+prefix+' dependency');return path.resolve(mods,match[0])});
+const dependencies=['kubejs-forge-','rhino-forge-','ad_astra-forge-','botarium-forge-','resourcefullib-forge-','gtceu-','jei-','Jade-','pneumaticcraft-repressurized-','StorageDrawers-forge-'].map(prefix=>{const match=fs.readdirSync(mods).filter(n=>n.startsWith(prefix)&&n.endsWith('.jar'));if(match.length!==1)throw Error('Expected one '+prefix+' dependency');return path.resolve(mods,match[0])});
 const pipioName=fs.readdirSync(mods).find(name=>/^PipIO-1\.20\.1-1\.1\.1\.jar$/i.test(name));
 if(!pipioName)throw Error('Expected PipIO 1.1.1 for Forge 1.20.1 in '+mods);
 const pipio=path.resolve(mods,pipioName);
@@ -166,7 +166,9 @@ const output=process.env.GREGSINGULARITY_CORE_OUTPUT ?? path.join(root,'dist','G
 const icons=path.join(stage,'assets/kubejs/textures/item');
 for(const name of fs.readdirSync(icons).filter(name=>name.endsWith('.png'))){
  const png=fs.readFileSync(path.join(icons,name));
- if(!png.subarray(1,4).equals(Buffer.from('PNG'))||png.readUInt32BE(16)!==16||png.readUInt32BE(20)!==16)throw Error('Invalid 16x16 item sprite: '+name);
+ // Animated sprites are 16-wide vertical strips of 16x16 frames with a matching .png.mcmeta.
+ const height=png.readUInt32BE(20),animated=height>16&&height%16===0&&fs.existsSync(path.join(icons,name+'.mcmeta'));
+ if(!png.subarray(1,4).equals(Buffer.from('PNG'))||png.readUInt32BE(16)!==16||(height!==16&&!animated))throw Error('Invalid 16x16 item sprite: '+name);
 }
 const archive=path.join(output,'GregSingularity-Core-'+version+'.jar');
 const partial=archive+'.partial';
